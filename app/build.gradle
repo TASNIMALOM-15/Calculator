@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+// grows with every build, so Android accepts each APK as an update
+def buildVersionCode = Math.toIntExact(System.currentTimeMillis().intdiv(60000L))
+
+android {
+    namespace 'com.example.calculator'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.example.calculator"   // must never change, so new APKs update the old app
+        minSdk 26
+        targetSdk 34
+        versionCode buildVersionCode
+        versionName "2.1"
+    }
+    // One fixed signing key for every build (local and GitHub Actions).
+    // Android only installs an APK as an *update* when the signature matches.
+    signingConfigs {
+        main {
+            storeFile file('keystore/calculator.jks')
+            storePassword 'calculator123'
+            keyAlias 'calculator'
+            keyPassword 'calculator123'
+        }
+    }
+    buildTypes {
+        debug   { signingConfig signingConfigs.main }
+        release { signingConfig signingConfigs.main }
+    }
+    compileOptions {
+        encoding 'UTF-8'
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
